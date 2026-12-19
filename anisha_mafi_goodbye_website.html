@@ -1,0 +1,1544 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<title>अनिशा… माफी आणि शेवटचा निरोप 🥀</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg-deep:#0f0810;
+  --bg-plum:#23111f;
+  --bg-wine:#341728;
+  --card-bg:rgba(28,14,24,0.86);
+  --card-border:rgba(229,165,187,0.26);
+  --rose:#d98aa4;
+  --rose-bright:#efaec4;
+  --rose-dim:#9f5b72;
+  --ivory:#f8eef2;
+  --muted:#ccb3bf;
+  --silver:#d8cedc;
+  --gold:#e4c3a3;
+  --shadow:0 24px 70px rgba(0,0,0,0.62);
+}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{
+  margin:0;
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  background:var(--bg-deep);
+  color:var(--ivory);
+  font-family:"Noto Sans Devanagari","Kohinoor Devanagari","Mangal",system-ui,-apple-system,sans-serif;
+}
+
+body{
+  background:
+    radial-gradient(ellipse at 18% 12%,rgba(148,58,92,0.28) 0%,transparent 48%),
+    radial-gradient(ellipse at 82% 88%,rgba(90,42,74,0.34) 0%,transparent 52%),
+    radial-gradient(circle at 50% 50%,rgba(45,20,36,0.92) 0%,rgba(13,7,14,1) 100%);
+  position:relative;
+}
+
+/* Canvas rain + fading petals */
+#atmosphereCanvas{
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+  z-index:1;
+}
+
+/* Subtle top progress bar */
+.top-progress{
+  position:fixed;
+  top:0;
+  left:0;
+  right:0;
+  height:3px;
+  background:rgba(255,255,255,0.08);
+  z-index:50;
+  pointer-events:none;
+}
+.top-progress span{
+  display:block;
+  height:100%;
+  width:0%;
+  background:linear-gradient(90deg,var(--rose-dim),var(--rose-bright),var(--gold));
+  box-shadow:0 0 12px rgba(239,174,196,0.55);
+  transition:width 0.35s ease;
+}
+
+/* Top bar floating controls */
+.signature{
+  position:fixed;
+  top:max(12px,env(safe-area-inset-top));
+  right:14px;
+  z-index:45;
+  padding:7px 14px;
+  border-radius:999px;
+  background:rgba(32,16,28,0.82);
+  border:1px solid rgba(229,165,187,0.34);
+  color:var(--rose-bright);
+  font-size:0.78rem;
+  font-weight:700;
+  letter-spacing:0.3px;
+  backdrop-filter:blur(10px);
+  box-shadow:0 8px 24px rgba(0,0,0,0.42);
+  pointer-events:none;
+}
+
+.music-btn{
+  position:fixed;
+  top:max(12px,env(safe-area-inset-top));
+  left:14px;
+  z-index:45;
+  padding:7px 13px;
+  border-radius:999px;
+  background:rgba(32,16,28,0.82);
+  border:1px solid rgba(229,165,187,0.32);
+  color:var(--ivory);
+  font:inherit;
+  font-size:0.78rem;
+  font-weight:600;
+  cursor:pointer;
+  backdrop-filter:blur(10px);
+  box-shadow:0 8px 24px rgba(0,0,0,0.42);
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  transition:transform 0.18s ease,border-color 0.2s ease,background 0.2s ease;
+}
+.music-btn:hover{border-color:rgba(239,174,196,0.65);background:rgba(48,22,40,0.92)}
+.music-btn:active{transform:scale(0.96)}
+.music-btn.is-hidden{opacity:0;pointer-events:none}
+
+/* Lock Screen */
+#lockScreen{
+  position:fixed;
+  inset:0;
+  z-index:100;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:18px;
+  overflow-y:auto;
+  background:
+    radial-gradient(ellipse at 50% 18%,rgba(148,58,92,0.28) 0%,transparent 52%),
+    linear-gradient(160deg,#120912 0%,#1f0f1b 55%,#0e070e 100%);
+  transition:opacity 0.75s ease,transform 0.75s ease,visibility 0.75s ease;
+}
+#lockScreen.unlocked{
+  opacity:0;
+  transform:scale(1.03);
+  visibility:hidden;
+  pointer-events:none;
+}
+
+.lock-card{
+  position:relative;
+  width:min(100%,410px);
+  max-height:94dvh;
+  overflow-y:auto;
+  padding:28px 20px 22px;
+  text-align:center;
+  border-radius:28px;
+  background:rgba(27,14,24,0.88);
+  border:1px solid rgba(229,165,187,0.28);
+  box-shadow:0 28px 80px rgba(0,0,0,0.7),inset 0 1px 0 rgba(255,240,247,0.12);
+  backdrop-filter:blur(14px);
+}
+.lock-card::before{
+  content:"·  🥀  ·";
+  display:block;
+  font-size:0.95rem;
+  letter-spacing:10px;
+  color:var(--rose);
+  opacity:0.85;
+  margin-bottom:8px;
+}
+.lock-title{
+  font-size:clamp(1.38rem,5vw,1.75rem);
+  font-weight:800;
+  color:var(--ivory);
+  margin:4px 0 8px;
+  letter-spacing:0.2px;
+}
+.lock-sub{
+  font-size:0.9rem;
+  line-height:1.68;
+  color:var(--muted);
+  margin:0 auto 14px;
+  max-width:330px;
+}
+#passDisplay{
+  min-height:46px;
+  margin:12px auto 10px;
+  padding:9px 14px;
+  max-width:330px;
+  border-radius:14px;
+  background:rgba(12,6,12,0.72);
+  border:1px solid rgba(229,165,187,0.3);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:var(--rose-bright);
+  font-size:1.12rem;
+  font-weight:700;
+  letter-spacing:5px;
+  overflow-wrap:anywhere;
+}
+#passDisplay .hint{
+  letter-spacing:0;
+  font-size:0.82rem;
+  color:rgba(204,179,191,0.68);
+  font-weight:500;
+}
+#keypad{
+  display:grid;
+  grid-template-columns:repeat(6,minmax(0,1fr));
+  gap:6px;
+  max-width:356px;
+  margin:12px auto 10px;
+}
+#keypad button{
+  min-width:0;
+  padding:9px 0;
+  border-radius:10px;
+  border:1px solid rgba(229,165,187,0.2);
+  background:linear-gradient(155deg,rgba(54,28,44,0.9),rgba(32,16,27,0.92));
+  color:var(--ivory);
+  font:inherit;
+  font-size:0.92rem;
+  font-weight:700;
+  cursor:pointer;
+  transition:transform 0.12s ease,background 0.15s ease,border-color 0.15s ease;
+}
+#keypad button:hover{border-color:rgba(239,174,196,0.52);background:rgba(74,36,58,0.95)}
+#keypad button:active{transform:scale(0.93)}
+#keypad .key-action{
+  grid-column:span 2;
+  padding:10px 6px;
+  font-size:0.82rem;
+  background:linear-gradient(120deg,rgba(128,48,79,0.95),rgba(173,82,115,0.95));
+  border-color:rgba(239,174,196,0.36);
+  color:#fff7fa;
+}
+#keypad .key-open{
+  background:linear-gradient(120deg,#9b4667,#c77593);
+}
+#lockMessage{
+  min-height:22px;
+  font-size:0.84rem;
+  color:var(--rose-bright);
+  margin:6px 0 4px;
+  line-height:1.5;
+}
+.hint-link{
+  background:none;
+  border:0;
+  color:rgba(216,206,220,0.62);
+  font:inherit;
+  font-size:0.78rem;
+  text-decoration:underline;
+  cursor:pointer;
+  margin-top:4px;
+  padding:4px 8px;
+}
+.hint-link:hover{color:var(--rose-bright)}
+#lockScreen.shake .lock-card{animation:lockShake 0.36s ease}
+@keyframes lockShake{
+  0%,100%{transform:translateX(0)}
+  22%,66%{transform:translateX(-7px)}
+  44%,88%{transform:translateX(7px)}
+}
+
+/* Main Stage */
+#app{
+  position:relative;
+  z-index:2;
+  width:100%;
+  height:100dvh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:52px 14px max(16px,env(safe-area-inset-bottom));
+}
+
+.page{
+  display:none;
+  width:min(100%,660px);
+  max-height:100%;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  position:relative;
+  padding:clamp(26px,4.5vw,38px) clamp(18px,4.2vw,34px) clamp(24px,4vw,30px);
+  border-radius:28px;
+  background:var(--card-bg);
+  border:1px solid var(--card-border);
+  box-shadow:var(--shadow),inset 0 1px 0 rgba(255,244,248,0.1);
+  backdrop-filter:blur(16px);
+  text-align:center;
+  scrollbar-width:thin;
+  scrollbar-color:rgba(217,138,164,0.45) transparent;
+}
+.page::-webkit-scrollbar{width:5px}
+.page::-webkit-scrollbar-thumb{background:rgba(217,138,164,0.38);border-radius:99px}
+.page::before{
+  content:"";
+  position:absolute;
+  inset:9px;
+  border-radius:20px;
+  border:1px solid rgba(229,165,187,0.12);
+  pointer-events:none;
+}
+.page.active{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-start;
+  animation:pageReveal 0.45s cubic-bezier(0.2,0.85,0.25,1) both;
+}
+@keyframes pageReveal{
+  from{opacity:0;transform:translateY(14px) scale(0.985)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+.page > *{position:relative;z-index:1;flex-shrink:0}
+
+.pagecount{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  margin-bottom:8px;
+  font-size:0.74rem;
+  font-weight:700;
+  letter-spacing:0.6px;
+  color:var(--gold);
+  background:rgba(228,195,163,0.1);
+  border:1px solid rgba(228,195,163,0.24);
+  border-radius:999px;
+  padding:4px 12px;
+}
+
+.kicker{
+  font-size:0.82rem;
+  font-weight:600;
+  letter-spacing:0.45px;
+  color:var(--rose);
+  margin:2px 0 8px;
+}
+
+.hero-icon{
+  font-size:clamp(2.8rem,11vw,4.3rem);
+  line-height:1.15;
+  margin:6px 0 8px;
+  filter:drop-shadow(0 8px 18px rgba(217,138,164,0.26));
+  animation:gentleFloat 3.8s ease-in-out infinite alternate;
+}
+@keyframes gentleFloat{
+  from{transform:translateY(0)}
+  to{transform:translateY(-6px)}
+}
+
+h1,h2{
+  margin:4px 0 12px;
+  line-height:1.38;
+  color:var(--ivory);
+  text-wrap:balance;
+}
+h1{font-size:clamp(1.52rem,5.4vw,2.3rem);font-weight:800}
+h2{font-size:clamp(1.26rem,4.4vw,1.82rem);font-weight:700}
+
+.serif-title{
+  font-family:"Cormorant Garamond","Noto Sans Devanagari",Georgia,serif;
+  font-size:clamp(2rem,8vw,3.1rem);
+  font-style:italic;
+  letter-spacing:0.6px;
+  color:var(--rose-bright);
+  margin:2px 0 10px;
+}
+
+p{
+  font-size:clamp(0.95rem,3.4vw,1.08rem);
+  line-height:1.88;
+  margin:7px auto;
+  max-width:540px;
+  color:#f0e2e8;
+  font-weight:500;
+}
+p.strong-line{
+  color:var(--ivory);
+  font-weight:700;
+}
+
+.pill{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:6px;
+  margin:10px auto 4px;
+  padding:7px 15px;
+  border-radius:999px;
+  font-size:0.82rem;
+  font-weight:600;
+  color:var(--silver);
+  background:rgba(255,255,255,0.05);
+  border:1px solid rgba(229,165,187,0.22);
+}
+
+/* Quote & Memory Boxes */
+.quote-box{
+  width:100%;
+  max-width:540px;
+  margin:12px auto;
+  padding:16px 18px;
+  border-radius:18px;
+  background:linear-gradient(150deg,rgba(62,28,46,0.62),rgba(26,13,22,0.75));
+  border:1px solid rgba(229,165,187,0.24);
+  border-left:3px solid var(--rose);
+  box-shadow:0 10px 28px rgba(0,0,0,0.28);
+  text-align:center;
+}
+.quote-box p{margin:0;color:#faeef3;font-size:clamp(0.96rem,3.5vw,1.1rem);font-weight:600}
+
+.quiet-box{
+  width:100%;
+  max-width:540px;
+  margin:10px auto;
+  padding:16px 18px;
+  border-radius:20px;
+  background:rgba(255,245,250,0.04);
+  border:1px solid rgba(229,165,187,0.18);
+  text-align:center;
+}
+
+/* Featured faded photo */
+.featured-memory{
+  width:min(82%,285px);
+  margin:12px auto 8px;
+  padding:8px 8px 12px;
+  border-radius:10px;
+  background:#f4ecee;
+  box-shadow:0 18px 42px rgba(0,0,0,0.55);
+  transform:rotate(-1.2deg);
+  cursor:zoom-in;
+  transition:transform 0.3s ease;
+}
+.featured-memory:hover{transform:rotate(0deg) scale(1.02)}
+.featured-memory img{
+  display:block;
+  width:100%;
+  height:auto;
+  max-height:30dvh;
+  object-fit:contain;
+  border-radius:5px;
+  background:#22131c;
+  filter:grayscale(45%) contrast(1.03) brightness(0.95);
+  transition:filter 0.45s ease;
+}
+.featured-memory:hover img{filter:grayscale(0%) contrast(1.04)}
+.featured-memory small{
+  display:block;
+  margin-top:8px;
+  color:#4f2638;
+  font-size:0.78rem;
+  font-weight:700;
+  line-height:1.4;
+}
+
+/* 3-photo strip */
+.photo-strip{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:8px;
+  width:100%;
+  max-width:540px;
+  margin:12px auto 8px;
+}
+.polaroid{
+  min-width:0;
+  padding:6px 6px 9px;
+  border-radius:8px;
+  background:#f4ecee;
+  box-shadow:0 12px 28px rgba(0,0,0,0.45);
+  cursor:zoom-in;
+  transition:transform 0.28s ease;
+}
+.polaroid:nth-child(1){transform:rotate(-1.8deg)}
+.polaroid:nth-child(2){transform:rotate(1.4deg)}
+.polaroid:nth-child(3){transform:rotate(-1deg)}
+.polaroid:hover{transform:rotate(0deg) translateY(-3px) scale(1.03)}
+.photo-holder{
+  aspect-ratio:4/5;
+  width:100%;
+  border-radius:4px;
+  overflow:hidden;
+  background:#22131c;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.photo-holder img{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  filter:grayscale(52%) sepia(12%) brightness(0.94);
+  transition:filter 0.4s ease,transform 0.4s ease;
+}
+.polaroid:hover img{filter:grayscale(0%) sepia(0%) brightness(1);transform:scale(1.05)}
+.polaroid small{
+  display:block;
+  margin-top:6px;
+  font-size:0.68rem;
+  line-height:1.35;
+  color:#4f2638;
+  font-weight:700;
+  overflow-wrap:anywhere;
+}
+.photo-fallback{
+  color:#d8b8c5;
+  font-size:1.5rem;
+  padding:8px;
+  text-align:center;
+}
+
+.tap-note{
+  font-size:0.78rem;
+  color:rgba(228,195,163,0.82);
+  margin:4px auto 8px;
+}
+
+/* Interactive Tear Cards */
+.tear-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:9px;
+  width:100%;
+  max-width:540px;
+  margin:12px auto 6px;
+}
+.tear-card{
+  min-width:0;
+  padding:13px 8px;
+  border-radius:16px;
+  background:rgba(48,22,38,0.68);
+  border:1px solid rgba(229,165,187,0.22);
+  color:var(--ivory);
+  cursor:pointer;
+  transition:transform 0.2s ease,border-color 0.25s ease,background 0.25s ease;
+  font:inherit;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:5px;
+}
+.tear-card:hover,.tear-card.is-active{
+  border-color:var(--rose-bright);
+  background:rgba(92,40,66,0.62);
+  transform:translateY(-2px);
+}
+.tear-card span{font-size:1.55rem}
+.tear-card b{font-size:0.8rem;font-weight:700;line-height:1.35}
+.reveal-panel{
+  width:100%;
+  max-width:540px;
+  min-height:54px;
+  margin:8px auto;
+  padding:12px 15px;
+  border-radius:14px;
+  background:rgba(15,8,15,0.52);
+  border:1px dashed rgba(229,165,187,0.28);
+  color:var(--rose-bright);
+  font-size:0.9rem;
+  line-height:1.68;
+  font-weight:600;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  transition:opacity 0.25s ease;
+}
+
+/* Timeline */
+.timeline{
+  width:100%;
+  max-width:540px;
+  display:grid;
+  gap:9px;
+  margin:10px auto;
+  text-align:left;
+}
+.timeline-item{
+  display:grid;
+  grid-template-columns:36px 1fr;
+  gap:10px;
+  align-items:start;
+  padding:12px 13px;
+  border-radius:16px;
+  background:rgba(44,20,34,0.58);
+  border:1px solid rgba(229,165,187,0.2);
+}
+.timeline-item.final-step{
+  border-color:rgba(217,138,164,0.5);
+  background:rgba(82,28,50,0.52);
+}
+.t-icon{font-size:1.25rem;text-align:center;line-height:1.4}
+.timeline-item b{display:block;color:var(--ivory);font-size:0.92rem;margin-bottom:3px}
+.timeline-item small{display:block;color:var(--muted);font-size:0.84rem;line-height:1.6}
+
+/* Forgiveness Seal Reveal */
+.forgive-btn{
+  margin:10px auto;
+  padding:14px 26px;
+  border-radius:999px;
+  border:1px solid rgba(248,238,242,0.45);
+  background:linear-gradient(125deg,rgba(232,220,235,0.16),rgba(217,138,164,0.24));
+  color:#fff;
+  font:inherit;
+  font-size:0.98rem;
+  font-weight:700;
+  cursor:pointer;
+  box-shadow:0 8px 26px rgba(229,165,187,0.18);
+  transition:transform 0.2s ease,background 0.25s ease,box-shadow 0.25s ease;
+}
+.forgive-btn:hover{
+  transform:translateY(-2px);
+  background:linear-gradient(125deg,rgba(248,238,242,0.24),rgba(239,174,196,0.34));
+  box-shadow:0 12px 32px rgba(239,174,196,0.28);
+}
+.forgive-btn.done{
+  background:rgba(248,238,242,0.12);
+  border-color:var(--gold);
+  color:var(--gold);
+}
+
+.forgive-reveal{
+  display:none;
+  width:100%;
+  max-width:540px;
+  margin:10px auto;
+  padding:18px 18px;
+  border-radius:20px;
+  background:linear-gradient(155deg,rgba(248,238,242,0.08),rgba(54,28,44,0.68));
+  border:1px solid rgba(228,195,163,0.4);
+  box-shadow:0 14px 36px rgba(0,0,0,0.34);
+  animation:fadeUp 0.5s ease both;
+}
+.forgive-reveal.open{display:block}
+
+/* Secret Final Letter */
+.secret-letter{
+  display:none;
+  width:100%;
+  max-width:540px;
+  text-align:left;
+  margin:12px auto 6px;
+  padding:20px 19px;
+  border-radius:18px;
+  background:linear-gradient(160deg,rgba(42,20,34,0.92),rgba(22,11,19,0.94));
+  border:1px solid rgba(229,165,187,0.3);
+  box-shadow:0 16px 40px rgba(0,0,0,0.44);
+  animation:fadeUp 0.45s ease both;
+}
+.secret-letter.open{display:block}
+.secret-letter p{
+  max-width:none;
+  margin:0 0 12px;
+  font-size:clamp(0.92rem,3.3vw,1.02rem);
+  line-height:1.88;
+  color:#f2e4ea;
+}
+.secret-letter p.signoff{
+  text-align:right;
+  margin:14px 0 0;
+  color:var(--rose-bright);
+  font-weight:700;
+}
+
+/* Buttons & Actions */
+.actions{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:10px;
+  width:100%;
+  max-width:540px;
+  margin:18px auto 4px;
+}
+button.primary,button.secondary,button.choice-btn{
+  font:inherit;
+  font-size:0.94rem;
+  font-weight:700;
+  border-radius:999px;
+  padding:12px 22px;
+  cursor:pointer;
+  transition:transform 0.18s ease,box-shadow 0.2s ease,background 0.2s ease,border-color 0.2s ease;
+  min-height:44px;
+}
+button.primary{
+  background:linear-gradient(125deg,#8d3d5c,#c26c8a);
+  color:#fff8fb;
+  border:1px solid rgba(248,215,228,0.45);
+  box-shadow:0 10px 26px rgba(141,61,92,0.42);
+}
+button.primary:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(168,75,111,0.5)}
+button.secondary{
+  background:rgba(255,245,250,0.06);
+  color:var(--ivory);
+  border:1px solid rgba(229,165,187,0.28);
+}
+button.secondary:hover{background:rgba(255,245,250,0.11);border-color:rgba(239,174,196,0.5)}
+button.choice-btn{
+  flex:1 1 155px;
+  padding:11px 14px;
+  font-size:0.88rem;
+  background:rgba(50,24,39,0.72);
+  color:var(--ivory);
+  border:1px solid rgba(229,165,187,0.3);
+}
+button.choice-btn:hover,button.choice-btn.selected{
+  background:rgba(128,51,82,0.68);
+  border-color:var(--rose-bright);
+}
+button:active{transform:scale(0.97)}
+button:focus-visible{outline:2px solid var(--rose-bright);outline-offset:3px}
+
+/* Final goodbye stamp */
+.goodbye-stamp{
+  display:none;
+  margin:14px auto 6px;
+  padding:18px 20px;
+  max-width:500px;
+  width:100%;
+  border-radius:18px;
+  background:rgba(248,238,242,0.05);
+  border:1px solid rgba(228,195,163,0.32);
+  color:var(--gold);
+  font-size:0.96rem;
+  font-weight:600;
+  line-height:1.78;
+  animation:fadeUp 0.65s ease both;
+}
+.goodbye-stamp.open{display:block}
+
+/* Lightbox */
+.photo-lightbox{
+  position:fixed;
+  inset:0;
+  z-index:120;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  padding:20px;
+  background:rgba(10,5,10,0.92);
+  backdrop-filter:blur(8px);
+  opacity:0;
+  visibility:hidden;
+  transition:opacity 0.25s ease,visibility 0.25s ease;
+}
+.photo-lightbox.open{opacity:1;visibility:visible}
+.photo-lightbox img{
+  max-width:min(94vw,720px);
+  max-height:78dvh;
+  object-fit:contain;
+  border:4px solid #f4ecee;
+  border-radius:10px;
+  box-shadow:0 22px 70px rgba(0,0,0,0.75);
+}
+.photo-lightbox .lb-caption{
+  color:var(--silver);
+  font-size:0.9rem;
+  text-align:center;
+  max-width:480px;
+}
+.photo-lightbox button{
+  position:absolute;
+  top:max(16px,env(safe-area-inset-top));
+  right:16px;
+  width:42px;
+  height:42px;
+  border-radius:50%;
+  border:1px solid rgba(248,238,242,0.3);
+  background:rgba(40,20,34,0.88);
+  color:var(--ivory);
+  font-size:1.15rem;
+  cursor:pointer;
+}
+
+/* Released particles (forgive & goodbye) */
+.floating-release{
+  position:fixed;
+  bottom:-24px;
+  pointer-events:none;
+  z-index:90;
+  animation:releaseUp linear forwards;
+}
+@keyframes releaseUp{
+  0%{opacity:0;transform:translateY(0) scale(0.75) rotate(0deg)}
+  18%{opacity:0.95}
+  100%{opacity:0;transform:translateY(-112vh) scale(1.15) rotate(220deg)}
+}
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(10px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+/* Subtle dot indicators */
+.page-dots{
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:5px;
+  margin:14px auto 0;
+  max-width:320px;
+}
+.page-dots span{
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:rgba(229,165,187,0.22);
+  transition:transform 0.25s ease,background 0.25s ease;
+}
+.page-dots span.active{
+  background:var(--rose-bright);
+  transform:scale(1.35);
+}
+
+/* Mobile refinements */
+@media(max-width:520px){
+  #app{padding:54px 10px max(12px,env(safe-area-inset-bottom))}
+  .page{border-radius:22px;padding:22px 15px 20px}
+  .page::before{inset:6px;border-radius:16px}
+  .photo-strip{gap:6px}
+  .polaroid{padding:4px 4px 7px}
+  .polaroid small{font-size:0.6rem}
+  .tear-grid{gap:6px}
+  .tear-card{padding:10px 6px}
+  .tear-card b{font-size:0.72rem}
+  .actions button.primary,.actions button.secondary{flex:1 1 auto;padding:11px 16px;font-size:0.88rem}
+  .signature{font-size:0.72rem;padding:6px 11px;right:10px}
+  .music-btn{font-size:0.72rem;padding:6px 11px;left:10px}
+}
+@media(max-height:700px){
+  .hero-icon{font-size:2.4rem;margin:2px 0 4px}
+  h1{font-size:1.38rem}
+  h2{font-size:1.18rem}
+  p{font-size:0.9rem;line-height:1.72}
+  .lock-card{padding:18px 14px 15px}
+  #keypad button{padding:7px 0}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<canvas id="atmosphereCanvas" aria-hidden="true"></canvas>
+
+<div class="top-progress" aria-hidden="true"><span id="progressFill"></span></div>
+
+<button type="button" class="music-btn is-hidden" id="musicToggle" aria-label="संगीत चालू किंवा बंद करा">
+  <span id="musicIcon">🎵</span><span id="musicLabel">संगीत सुरू</span>
+</button>
+
+<div class="signature">— फक्त Ashu 🥀</div>
+
+<!-- LOCK SCREEN -->
+<div id="lockScreen" aria-label="शेवटचा पासकोड">
+  <div class="lock-card">
+    <div class="lock-title">अनिशा… शेवटचं एकदा</div>
+    <p class="lock-sub">कधीकाळी या पासकोडने आपण आपल्या आठवणी उघडल्या होत्या.<br/>आज शेवटच्यांदा उघड… आता फक्त सत्य आणि निरोप आहे.</p>
+    <div id="passDisplay" aria-live="polite"><span class="hint">तोच जुना पासकोड टाक…</span></div>
+    <div id="keypad" aria-label="अक्षरे आणि अंकांचा कीपॅड"></div>
+    <div id="lockMessage" aria-live="polite">🥀 कोणतीही तक्रार नाही, फक्त मनातलं शेवटचं</div>
+    <button type="button" class="hint-link" id="hintBtn">पासकोड विसरलीस का?</button>
+  </div>
+</div>
+
+<!-- PHOTO LIGHTBOX -->
+<div class="photo-lightbox" id="photoLightbox" role="dialog" aria-modal="true" aria-label="आठवणीचा फोटो मोठा पाहा">
+  <button type="button" id="closeLightboxBtn" aria-label="बंद करा">✕</button>
+  <img id="lightboxImage" alt="आठवणीचा फोटो"/>
+  <div class="lb-caption" id="lightboxCaption"></div>
+</div>
+
+<main id="app">
+
+  <!-- PAGE 1: Opening -->
+  <section class="page active">
+    <div class="pagecount"></div>
+    <div class="kicker">हा कोणताही हट्ट नाही… फक्त शेवटचा निरोप 🥀</div>
+    <div class="hero-icon">🥀</div>
+    <h1>अनिशा, आज शेवटचं<br/>काहीतरी सांगायचं आहे…</h1>
+    <p>ही वेबसाइट तुला परत बोलवण्यासाठी बनवलेली नाहीये. किंवा तुझ्याकडून पुन्हा प्रेमाची अपेक्षा ठेवण्यासाठीही नाही. जे मनात राहिलं होतं, ते शांतपणे सांगायला आणि या गोष्टीला सन्मानाने पूर्णविराम द्यायला हा शेवटचा प्रयत्न आहे.</p>
+    <div class="featured-memory" data-caption="कधीकाळी ही आपल्या आठवणींची सुरुवात होती… आज हीच फक्त एक आठवण उरली.">
+      <img src="https://iili.io/nj75o1s.md.png" alt="जुन्या आठवणींचा एकत्र फोटो" loading="lazy"/>
+      <small>कधीकाळी ही आपली सुरुवात होती… आता फक्त ही आठवण उरली. 🤍</small>
+    </div>
+    <div class="pill">ना तक्रार • ना भीक प्रेमाची • फक्त सत्य आणि निरोप</div>
+    <div class="actions">
+      <button type="button" class="primary" onclick="next()">शांतपणे वाचशील का? →</button>
+    </div>
+  </section>
+
+  <!-- PAGE 2: The Breakup -->
+  <section class="page">
+    <div class="pagecount"></div>
+    <div class="kicker">तो शेवटचा क्षण… 💔</div>
+    <div class="hero-icon">💔</div>
+    <h2>“मी तुझ्यावर प्रेम नाही करत…”<br/>तू किती सहज म्हणालीस</h2>
+    <p>अनिशा, ज्या दिवशी तू मला कोणातरी दुसऱ्यासाठी सोडून गेलीस आणि समोरून म्हणालीस की तू माझ्यावर प्रेमच नाही करत… त्या दिवशी फक्त एक नातं तुटलं नाही, माझ्यातला माणूस शांतपणे कोसळून पडला.</p>
+    <div class="quote-box">
+      <p>“माणूस एखादं नातं तुटल्यावर रडतो… पण त्यापेक्षा जास्त तो तेव्हा तुटतो, जेव्हा ज्याच्यावर त्याने डोळे झाकून विश्वास ठेवला, त्यानेच ‘माझं प्रेमच नव्हतं’ म्हणून पाठ फिरवलेली असते.”</p>
+    </div>
+    <p>तुझा निर्णय तू घेतलास, कोणा दुसऱ्याची निवड केलीस. पण तुझ्या त्या काही शब्दांनी माझं मागचं सगळं खोटं ठरवून टाकलं.</p>
+    <div class="actions">
+      <button type="button" class="secondary" onclick="prev()">← मागे</button>
+      <button type="button" class="primary" onclick="next()">पुढे वाच… →</button>
+    </div>
+  </section>
+
+  <!-- PAGE 3: Tears & Pain -->
+  <section class="page">
+    <div class="pagecount"></div>
+    <div class="kicker">डोळ्यांतले थेंब… फक्त तुझ्यासाठी 🌧️</div>
+    <div class="hero-icon">🌧️</div>
+    <h2>मी किती तडपलो, किती रडलो…<br/>हे तुला कधीच दिसलं नाही</h2>
+    <p>लोकांसमोर हसत राहून मी आतून किती तुटलो होतो, हे फक्त मला आणि त्या रात्रीच्या एकांताला माहीत आहे. माझ्या डोळ्यांतून वाहिलेला प्रत्येक थेंब तुझ्यासाठी होता, अनिशा.</p>
+    <div class="tear-grid">
+      <button type="button" class="tear-card" data-msg="शांत रात्री, बंद डोळ्यांमागेही तुझाच चेहरा दिसायचा… आणि मन प्रश्न विचारायचं की माझी काय चूक होती?">
+        <span>🌙</span><b>रात्रीचा एकांत</b>
+      </button>
+      <button type="button" class="tear-card" data-msg="मी खोटं नाही रडलो गं… ज्या नात्यासाठी एवढं मन लावलं, ते डोळ्यांसमोर संपताना पाहून मन खरंच तडपलं.">
+        <span>💧</span><b>डोळ्यांतले अश्रू</b>
+      </button>
+      <button type="button" class="tear-card" data-msg="फोनच्या स्क्रीनकडे पाहताना रोज वाटायचं की एक मेसेज येईल… पण ती वाट कधी संपलीच नाही.">
+        <span>🕯️</span><b>अपूर्ण वाट पाहणं</b>
+      </button>
+    </div>
+    <div class="reveal-panel" id="tearReveal" aria-live="polite">वरच्या कोणत्याही कार्डवर टॅप करून बघ…</div>
+    <div class="actions">
+      <button type="button" class="secondary" onclick="prev()">← मागे</button>
+      <button type="button" class="primary" onclick="next()">त्या मौल्यवान आठवणी →</button>
+    </div>
+  </section>
+
+  <!-- PAGE 4: Precious Memories -->
+  <section class="page">
+    <div class="pagecount"></div>
+    <div class="kicker">या आठवणी खूप मौल्यवान होत्या… 🎞️</div>
+    <div class="hero-icon">📷</div>
+    <h2>तू बदललीस, पण त्या<br/>आठवणी अजूनही खऱ्या आहेत</h2>
+    <p>आज तू म्हणतेस की प्रेम नाही… पण मी त्या क्षणांना खोटं कसं म्हणू? दर्शनाच्या बर्थडेला चक्रधर हॉटेलमध्ये दिलेला तो रुमाल, लेट नाईट चॅट्स जिथे मी पहिल्यांदा मन मोकळं केलं, बीसीएचे दिवस, टीसीएस परीक्षेचा बस प्रवास, इंडस्ट्रियल टूर आणि आपली ४ जुलैची भेट…</p>
+    <div class="photo-strip">
+      <div class="polaroid" data-caption="एकमेकांकडे पाहणारी ती नजर… मला वाटलं होतं ही खरी आहे.">
+        <div class="photo-holder"><img src="https://iili.io/nj75qXt.md.jpg" alt="एकमेकांकडे पाहतानाचा फोटो" loading="lazy"/></div>
+        <small>ती नजर… कधी खरी वाटली</small>
+      </div>
+      <div class="polaroid" data-caption="ज्याच्या हसण्यासाठी मी इतकं काही केलं… तोच चेहरा.">
+        <div class="photo-holder"><img src="https://iili.io/nj75BLX.md.jpg" alt="अनिशाचा फोटो" loading="lazy"/></div>
+        <small>तो चेहरा… जो विसरणं कठीण होतं</small>
+      </div>
+      <div class="polaroid" data-caption="आज फक्त या फोटोत ती आठवण उरली आहे.">
+        <div class="photo-holder"><img src="https://iili.io/nj75nBn.md.jpg" alt="एकत्र फिरतानाचा फोटो" loading="lazy"/></div>
+        <small>ती आठवण… फक्त फोटोत उरली</small>
+      </div>
+    </div>
+    <div class="tap-note">📸 फोटोवर टॅप केल्यास तो जवळून आणि मूळ रंगात दिसेल</div>
+    <p>हे क्षण माझ्यासाठी फक्त टाइमपास नव्हते, अनिशा. माझ्या आयुष्यातल्या सगळ्यात मौल्यवान आठवणी होत्या त्या.</p>
+    <div class="actions">
+      <button type="button" class="secondary" onclick="prev()">← मागे</button>
+      <button type="button" class="primary" onclick="next()">वरूडची आठवण आणि चिठ्ठ्या →</button>
+    </div>
+  </section>
+
+  <!-- PAGE 5: Warud & Handwritten Letters -->
+  <section class="page">
+    <div class="pagecount"></div>
+    <div class="kicker">गजानन महाराज मंदिर, वरूड 🌿</div>
+    <div class="hero-icon">📜</div>
+    <h2>मग ते सगळं काय होतं, अनिशा?</h2>
+    <p>तू स्वतःच्या हाताने लिहिलेल्या त्या चिठ्ठ्या, नोव्हेंबरचं ते calendar, Jerry आणि Tom ची Best Friend चिठ्ठी, लाल बाटली, फोटोफ्रेम, keychain, श्रीरामची पाणीपुरी, एकत्र खाल्लेले नूडल्स आणि ज्यूस, शेवटच्या सेमिस्टरचा माझा project report आणि राधाच्या लग्नातला तो फोटो…</p>
+    <div class="photo-strip">
+      <div class="polaroid" data-caption="तू स्वतःच्या हाताने लिहिलेल्या त्या चिठ्ठ्या आणि quotes… आजही माझ्याकडे आहेत.">
+        <div class="photo-holder"><img src="https://imgh.in/host/v82h2d" alt="हाताने लिहिलेल्या चिठ्ठ्या" loading="lazy"/></div>
+        <small>तुझ्या हाताच्या चिठ्ठ्या</small>
+      </div>
+      <div class="polaroid" data-caption="तू बनवलेलं नोव्हेंबरचं खास calendar.">
+        <div class="photo-holder"><img src="https://imgh.in/host/xz00vf" alt="नोव्हेंबरचं खास calendar" loading="lazy"/></div>
+        <small>नोव्हेंबरचं calendar</small>
+      </div>
+      <div class="polaroid" data-caption="Dear Best Friend — Jerry आणि Tom ची ती चिठ्ठी.">
+        <div class="photo-holder"><img src="https://imgh.in/host/x73rdo" alt="Jerry आणि Tom चिठ्ठी" loading="lazy"/></div>
+        <small>Jerry आणि Tom चिठ्ठी</small>
+      </div>
+    </div>
+    <div class="quote-box">
+      <p>“ज्याने तुझ्यासाठी इतकं जपून ठेवलं, त्याला एका क्षणात सोडून जाताना… एकदा तरी त्या दिवसांची आठवण आली नाही का?”</p>
+    </div>
+    <div class="actions">
+      <button type="button" class="secondary" onclick="prev()">← मागे</button>
+      <button type="button" class="primary" onclick="next()">पुढे वाच… →</button>
+    </div>
+  </section>
+
+  <!-- PAGE 6: So Many Chances -->
+  <section class="page">
+    <div class="pagecount"></div>
+    <div class="kicker">सत्य, जे तुलाही माहीत आहे… ⏳</div>
+    <div class="hero-icon">⏳</div>
+    <h2>मी तुला खूप संधी दिल्या…<br/>पण तू मला निवडलं नाहीस</h2>
+    <p>माझ्याकडून नातं वाचवायची कोणतीही कसर मी बाकी ठेवली नव्हती. पण शेवटी एकच गोष्ट खरी ठरली — तू कधी मला निवडलंच नाहीस.</p>
+    <div class="timeline">
+      <div class="timeline-item">
+        <div class="t-icon">🤍</div>
+        <div><b>जेव्हा गोष्टी बिघडल्या…</b><small>मी राग धरला नाही; शांतपणे समजून घेण्याचा आणि नातं सांभाळण्याचा प्रयत्न केला.</small></div>
+      </div>
+      <div class="timeline-item">
+        <div class="t-icon">🙏</div>
+        <div><b>जेव्हा माफी मागण्याची वेळ आली…</b><small>मी माझा अहंकार बाजूला ठेवला, स्वतःच्या चुका मान्य केल्या आणि पुन्हा पुन्हा संधी दिल्या.</small></div>
+      </div>
+      <div class="timeline-item">
+        <div class="t-icon">🕰️</div>
+        <div><b>जेव्हा तुला वेळ हवा होता…</b><small>कोणताही दबाव न टाकता, मी फक्त तुझ्या निर्णयाचा आदर करत वाट पाहिली.</small></div>
+      </div>
+      <div class="timeline-item final-step">
+        <div class="t-icon">💔</div>
+        <div><b>आणि जेव्हा निवडायची वेळ आली…</b><small>तू माझ्याऐवजी कोणालातरी दुसरं निवडलंस. इतक्या संधींनंतरही माझ्या वाट्याला फक्त नकार आणि एकटेपणा आला.</small></div>
+      </div>
+    </div>
+    <div class="actions">
+      <button type="button" class="secondary" onclick="prev()">← मागे</button>
+      <button type="button" class="primary" onclick="next()">पुढचं पान →</button>
+    </div>
+  </section>
+
+  <!-- PAGE 7: The Mirror / Reflection -->
+  <section class="page">
+    <div class="pagecount"></div>
+    <div class="kicker">मला उत्तर नको… फक्त स्वतःला विचार 🪞</div>
+    <div class="hero-icon">🪞</div>
+    <h2>कधीतरी शांत बसून<br/>एकदा स्वतःलाच विचार…</h2>
+    <div class="quote-box">
+      <p>“जो मुलगा तुझ्या प्रत्येक चुकीनंतरही उभा राहिला, ज्याने तुला पुन्हा पुन्हा संधी दिल्या, ज्याने तुझ्यासाठी अश्रू गाळले आणि तरीही तुझ्यावर राग धरला नाही…”</p>
+    </div>
+    <div class="quote-box">
+      <p>“त्याला असं कोणा दुसऱ्यासाठी सोडून जाताना तुझं मन एकदाही जड झालं नाही का? की कुठेतरी तुझ्या मनाच्या कोपऱ्यात ही जाणीव आहे की तू एका खऱ्या माणसाला गमावून बसलीस?”</p>
+    </div>
+    <p>माझं बोलणं तुला टोचलं तर माफ कर… पण हे माझं रागाचं बोलणं नाही, हे एका तुटलेल्या मनाचं खरं आहे.</p>
+    <div class="actions">
+      <button type="button" class="secondary" onclick="prev()">← मागे</button>
+      <button type="button" class="primary" onclick="next()">एक स्पष्ट गोष्ट →</button>
+    </div>
+  </section>
+
+  <!-- PAGE 8: Not Chasing You -->
+  <section class="page">
+    <div class="pagecount"></div>
+    <div class="kicker">आत्मसन्मान आणि शांतता 🖤</div>
+    <div class="hero-icon">🖤</div>
+    <h2>मी तुझ्या मागे पडलेलो नाही, अनिशा</h2>
+    <p>कदाचित तुला असं वाटत असेल की मी अजूनही तुझी वाट पाहतोय किंवा तुझ्या मागे फिरतोय. पण आज हे स्पष्टपणे सांगून देतो — <strong>मी आता तुझ्या मागे पडलेलो नाही.</strong></p>
+    <div class="quiet-box">
+      <p>जिथे माझी किंमत नाही, जिथे मला निवडलं गेलं नाही… तिथे जबरदस्तीने उभं राहण्याची माझी आता इच्छा नाही. माझं प्रेम खरं होतं म्हणून मी शेवटपर्यंत प्रयत्न केले; पण माझा आत्मसन्मानही तितकाच खरा आहे — म्हणूनच आता मी थांबलो आहे.</p>
+    </div>
+    <div class="pill">ना पाठलाग • ना कोणती अपेक्षा • ना पुन्हा तडजोड</div>
+    <div class="actions">
+      <button type="button" class="secondary" onclick="prev()">← मागे</button>
+      <button type="button" class="primary" onclick="next()">आता मी काय ठरवलंय… →</button>
+    </div>
+  </section>
+
+  <!-- PAGE 9: Letting Go of Love -->
+  <section class="page">
+    <div class="pagecount"></div>
+    <div class="kicker">थकलेलं मन… शांत प्रवास 🌙</div>
+    <div class="hero-icon">🌙</div>
+    <h2>आता मी प्रेमाला त्यागलं आहे…</h2>
+    <p>इतकं मनापासून प्रेम करून, स्वतःच्या भावना इतकं झिजवूनही जेव्हा कोणी आपल्याला निवडत नाही… तेव्हा पुन्हा कोणावर तसा विश्वास ठेवणं खूप अवघड होऊन जातं.</p>
+    <div class="quote-box">
+      <p>“आजपासून मी प्रेमाला आणि नात्याच्या त्या सगळ्या अपेक्षांना पूर्णविराम देतोय. आता मला ना कोणासाठी झुरायचं आहे, ना कोणाची वाट पाहायची आहे. आता फक्त शांतता, माझं स्वतःचं आयुष्य आणि माझा एकटेपणा… बस, इतकंच पुरेसं आहे.”</p>
+    </div>
+    <p>ही हार नाहीये, अनिशा… फक्त इतक्या दुःखानंतर मी स्वतःच्या मनाची शांतता निवडली आहे.</p>
+    <div class="actions">
+      <button type="button" class="secondary" onclick="prev()">← मागे</button>
+      <button type="button" class="primary" onclick="next()">शेवटची माफी →</button>
+    </div>
+  </section>
+
+  <!-- PAGE 10: Forgiveness -->
+  <section class="page">
+    <div class="pagecount"></div>
+    <div class="kicker">द्वेष नाही… फक्त मुक्ती 🤍</div>
+    <div class="hero-icon">🤍</div>
+    <h2>तरीही अनिशा,<br/>मी तुला माफ करून दिलं</h2>
+    <p>तुझ्यावर राग धरून, द्वेष करून जगत राहिलो तर त्याचा त्रास फक्त मलाच होत राहील. मला या ओझ्यातून आता बाहेर पडायचं आहे.</p>
+    <button type="button" class="forgive-btn" id="forgiveBtn">🤍 मी तुला मनापासून माफ केलं</button>
+    <div class="forgive-reveal" id="forgiveReveal" aria-live="polite">
+      <p class="strong-line">“मी तुला माफ करून दिलं, अनिशा…”</p>
+      <p>तुझ्या त्या निर्णयासाठी, माझ्या तुटलेल्या विश्वासासाठी आणि ज्या रात्री मी तुझ्यासाठी रडलो त्या सगळ्या क्षणांसाठी — मी तुला माफ केलं.</p>
+      <p>याचा अर्थ असा नाही की तू योग्य केलंस किंवा मी काही विसरलो. याचा अर्थ इतकाच की <strong>आता मला तुझ्याबद्दल कोणताही राग नाही, आणि कोणतीही अपेक्षाही नाही.</strong></p>
+    </div>
+    <div class="actions">
+      <button type="button" class="secondary" onclick="prev()">← मागे</button>
+      <button type="button" class="primary" onclick="next()">माझं शेवटचं पत्र →</button>
+    </div>
+  </section>
+
+  <!-- PAGE 11: Final Letter -->
+  <section class="page">
+    <div class="pagecount"></div>
+    <div class="kicker">न बोललेलं सगळं… इथे ठेवून जातोय ✉️</div>
+    <div class="hero-icon">✉️</div>
+    <h2>अनिशा, हे माझं शेवटचं पत्र…</h2>
+    <p>एका टॅपने उघड आणि एकदाच शांतपणे, कोणतीही घाई न करता वाच.</p>
+    <button type="button" class="primary" id="letterToggleBtn">✉️ शेवटचं पत्र उघड</button>
+    <div class="secret-letter" id="secretLetter">
+      <p>प्रिय अनिशा,</p>
+      <p>कधीच वाटलं नव्हतं की मला तुझ्यासाठी असं निरोपाचं पत्र लिहावं लागेल. आजपर्यंत मी तुझ्यासाठी ज्या गोष्टी केल्या, त्या आठवणी अजूनही खूप मौल्यवान आहेत. तू दिलेल्या त्या चिठ्ठ्या, वरूडच्या भेटी, ४ जुलै, बीसीएचे दिवस — मी त्या आठवणींचा कधीच अनादर करणार नाही.</p>
+      <p>पण सत्य हेही आहे की मी तुझ्यासाठी खूप तडपलो, रडलो आणि माझ्या डोळ्यांतले थेंब खोटे नव्हते. तुला मी खूप संधी दिल्या… पण जेव्हा निवडायची वेळ आली, तेव्हा तू मला सोडून कोणा दुसऱ्याला निवडलंस. “माझ्यावर प्रेम नाही करत” हे ऐकणं सोपं नव्हतं.</p>
+      <p>तरीही मी आज इथे तुझ्या मागे धावायला आलेलो नाही. मी प्रेमाला त्यागलं आहे, आणि या सगळ्या दुःखातून पुढे जाण्याचं ठरवलं आहे. म्हणूनच आज मी तुला मनापासून माफ करून देतोय — तुझ्या चुकीसाठीही आणि माझ्या तुटलेल्या विश्वासासाठीही.</p>
+      <p>आता आपल्या दोघांमध्ये काहीही बाकी नाही. माझ्याकडून कोणतीही तक्रार नाही, कोणतीही वाट पाहणं नाही. फक्त कधीतरी शांत बसून विचार कर… की जे खरं होतं, ते तू किती सहज गमावून बसलीस.</p>
+      <p>तुझ्या पुढच्या आयुष्यासाठी शुभेच्छा. काळजी घे.</p>
+      <p class="signoff">— फक्त Ashu 🥀</p>
+    </div>
+    <div class="actions">
+      <button type="button" class="secondary" onclick="prev()">← मागे</button>
+      <button type="button" class="primary" onclick="next()">पुढे →</button>
+    </div>
+  </section>
+
+  <!-- PAGE 12: Quiet Reflection Buttons -->
+  <section class="page">
+    <div class="pagecount"></div>
+    <div class="kicker">उत्तर काहीही असो, निर्णय पक्का आहे 💭</div>
+    <div class="hero-icon">💭</div>
+    <h2>हे सगळं वाचून तुझ्या<br/>मनात नेमकं काय आलं?</h2>
+    <p>माझं आता काही परत मिळवण्याचं स्वप्न नाहीये… फक्त तू सत्य किती मनापासून वाचलंस, इतकंच.</p>
+    <div class="actions">
+      <button type="button" class="choice-btn" data-reply="guilt">मला माझी चूक जाणवली</button>
+      <button type="button" class="choice-btn" data-reply="true">तू जे बोललास ते खरं होतं</button>
+      <button type="button" class="choice-btn" data-reply="sorry">मला माफ कर, आशु</button>
+    </div>
+    <div class="reveal-panel" id="replyResult" aria-live="polite">मनात खरं जे वाटलं तेच निवड…</div>
+    <div class="actions">
+      <button type="button" class="secondary" onclick="prev()">← मागे</button>
+      <button type="button" class="primary" onclick="next()">शेवटचा निरोप →</button>
+    </div>
+  </section>
+
+  <!-- PAGE 13: Final Goodbye -->
+  <section class="page">
+    <div class="pagecount"></div>
+    <div class="kicker">आपल्या गोष्टीचं शेवटचं पान… 🕊️</div>
+    <div class="hero-icon">🕊️</div>
+    <div class="serif-title">Goodbye, Anisha.</div>
+    <p>माझ्या आयुष्यातली ही सुंदर पण वेदनादायी पानं आज मी इथेच बंद करतोय. या आठवणी मौल्यवान होत्या, माझ्या डोळ्यांतले थेंब खरे होते आणि माझं प्रेमही तितकंच खरं होतं.</p>
+    <p>मी तुला माफ केलं आहे, मी तुझ्या मागे नाहीये आणि आजपासून माझ्याकडून या नात्याला आणि प्रेमालाही शांत पूर्णविराम. तुझ्या पुढच्या प्रवासासाठी शुभेच्छा… आता कधीच मागे वळून पाहणार नाही.</p>
+    <div class="actions">
+      <button type="button" class="secondary" onclick="prev()">← पुन्हा वाच</button>
+      <button type="button" class="primary" id="goodbyeBtn">🕊️ या आठवणींना निरोप दे</button>
+    </div>
+    <div class="goodbye-stamp" id="goodbyeStamp" aria-live="polite">
+      “काही लोक मनात आठवण म्हणून कायम राहतात… पण आयुष्यातून मात्र शांतपणे निघून जातात.<br/>— माफ करून दिलं. Goodbye.” 🤍
+    </div>
+  </section>
+
+</main>
+
+<script>
+(function(){
+  const SECRET_PASSCODE = 'ASHAN2004';
+  const SONG_URL = 'https://mp3tourl.com/audio/1792347315164-dc792fe3-e735-4d46-a4a3-48c598e01e8e.mp3';
+
+  const pages = [...document.querySelectorAll('.page')];
+  const progressFill = document.getElementById('progressFill');
+  const lockScreen = document.getElementById('lockScreen');
+  const passDisplay = document.getElementById('passDisplay');
+  const lockMessage = document.getElementById('lockMessage');
+  const musicToggle = document.getElementById('musicToggle');
+  const musicIcon = document.getElementById('musicIcon');
+  const musicLabel = document.getElementById('musicLabel');
+  let current = 0;
+  let entered = '';
+  let lockOpen = false;
+
+  // Marathi numerals helper
+  function toMR(num){
+    return String(num).replace(/\d/g, d => '०१२३४५६७८९'[d]);
+  }
+
+  // Add subtle pagination dots under each page
+  pages.forEach((p, idx) => {
+    const count = p.querySelector('.pagecount');
+    if (count) count.textContent = toMR(idx + 1) + ' / ' + toMR(pages.length);
+    const dots = document.createElement('div');
+    dots.className = 'page-dots';
+    dots.setAttribute('aria-hidden', 'true');
+    pages.forEach((_, j) => {
+      const s = document.createElement('span');
+      if (j === idx) s.className = 'active';
+      dots.appendChild(s);
+    });
+    p.appendChild(dots);
+  });
+
+  function show(i){
+    current = Math.max(0, Math.min(pages.length - 1, i));
+    pages.forEach((p, j) => {
+      const active = j === current;
+      p.classList.toggle('active', active);
+      if (active) p.scrollTop = 0;
+    });
+    if (progressFill) {
+      progressFill.style.width = ((current + 1) / pages.length * 100) + '%';
+    }
+  }
+  window.next = function(){
+    if (current < pages.length - 1) show(current + 1);
+    if (lockOpen && !musicUserMuted && audio.paused) tryPlayAudio();
+  };
+  window.prev = function(){
+    if (current > 0) show(current - 1);
+  };
+  show(0);
+
+  // Audio handling (smooth, user-controlled, no errors)
+  const audio = new Audio();
+  audio.src = SONG_URL;
+  audio.loop = true;
+  audio.preload = 'metadata';
+  audio.volume = 0.55;
+  let musicUserMuted = false;
+
+  function updateMusicUI(){
+    if (!audio.paused && !musicUserMuted) {
+      musicIcon.textContent = '🎵';
+      musicLabel.textContent = 'संगीत सुरू';
+    } else {
+      musicIcon.textContent = '🔇';
+      musicLabel.textContent = 'संगीत बंद';
+    }
+  }
+  function tryPlayAudio(){
+    const p = audio.play();
+    if (p && typeof p.then === 'function') {
+      p.then(updateMusicUI).catch(() => updateMusicUI());
+    } else {
+      updateMusicUI();
+    }
+  }
+  musicToggle.addEventListener('click', () => {
+    if (audio.paused) {
+      musicUserMuted = false;
+      tryPlayAudio();
+    } else {
+      musicUserMuted = true;
+      audio.pause();
+      updateMusicUI();
+    }
+  });
+
+  // Passcode Keypad
+  function buildKeypad(){
+    const pad = document.getElementById('keypad');
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    for (const ch of chars) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = ch;
+      b.setAttribute('aria-label', ch);
+      b.addEventListener('click', () => addChar(ch));
+      pad.appendChild(b);
+    }
+    const back = document.createElement('button');
+    back.type = 'button';
+    back.className = 'key-action';
+    back.textContent = '⌫ मागे';
+    back.addEventListener('click', () => { entered = entered.slice(0, -1); renderPass(); });
+    pad.appendChild(back);
+
+    const clear = document.createElement('button');
+    clear.type = 'button';
+    clear.className = 'key-action';
+    clear.textContent = 'साफ कर';
+    clear.addEventListener('click', () => {
+      entered = '';
+      renderPass();
+      lockMessage.textContent = '🥀 पुन्हा प्रयत्न कर…';
+    });
+    pad.appendChild(clear);
+
+    const open = document.createElement('button');
+    open.type = 'button';
+    open.className = 'key-action key-open';
+    open.textContent = 'उघड';
+    open.addEventListener('click', checkPass);
+    pad.appendChild(open);
+  }
+  function addChar(ch){
+    if (lockOpen || entered.length >= 16) return;
+    entered += ch;
+    renderPass();
+    if (entered.length === SECRET_PASSCODE.length) checkPass();
+  }
+  function renderPass(){
+    if (!entered) {
+      passDisplay.innerHTML = '<span class="hint">तोच जुना पासकोड टाक…</span>';
+    } else {
+      passDisplay.textContent = '• '.repeat(entered.length).trim();
+    }
+  }
+  function checkPass(){
+    if (entered.toUpperCase() === SECRET_PASSCODE) {
+      lockOpen = true;
+      lockMessage.textContent = 'उघडतंय… शांतपणे शेवटपर्यंत वाच 🤍';
+      musicToggle.classList.remove('is-hidden');
+      tryPlayAudio();
+      lockScreen.classList.add('unlocked');
+      setTimeout(() => { lockScreen.style.display = 'none'; }, 780);
+    } else {
+      lockScreen.classList.remove('shake');
+      void lockScreen.offsetWidth;
+      lockScreen.classList.add('shake');
+      lockMessage.textContent = 'हा पासकोड जुळला नाही. आपल्या जुन्या नावांचा तोच कोड टाक.';
+      entered = '';
+      renderPass();
+    }
+  }
+  document.getElementById('hintBtn').addEventListener('click', () => {
+    lockMessage.textContent = 'हिंट: आपल्या पहिल्या वेबसाइटचाच तो जुना पासकोड (नावातील अक्षरं + वर्ष).';
+  });
+  buildKeypad();
+
+  // Desktop keyboard typing on lock screen & arrows after unlock
+  document.addEventListener('keydown', e => {
+    if (!lockOpen) {
+      if (e.key === 'Backspace') { entered = entered.slice(0, -1); renderPass(); }
+      else if (e.key === 'Enter') { checkPass(); }
+      else if (/^[a-zA-Z0-9]$/.test(e.key)) { addChar(e.key.toUpperCase()); }
+      return;
+    }
+    if (e.key === 'Escape') { closeLightbox(); return; }
+    if (e.target && e.target.closest('button,a,input,textarea')) return;
+    if (e.key === 'ArrowRight') next();
+    if (e.key === 'ArrowLeft') prev();
+  });
+
+  // Image graceful fallback if any external link fails
+  document.querySelectorAll('img').forEach(img => {
+    img.addEventListener('error', () => {
+      if (img.closest('#photoLightbox')) return;
+      const box = img.parentElement;
+      if (!box) return;
+      img.style.display = 'none';
+      const fb = document.createElement('div');
+      fb.className = 'photo-fallback';
+      fb.textContent = '🥀';
+      box.appendChild(fb);
+    });
+  });
+
+  // Photo Lightbox
+  const lightbox = document.getElementById('photoLightbox');
+  const lightboxImg = document.getElementById('lightboxImage');
+  const lightboxCap = document.getElementById('lightboxCaption');
+  function openLightbox(src, alt, cap){
+    if (!src) return;
+    lightboxImg.src = src;
+    lightboxImg.alt = alt || 'आठवण';
+    lightboxCap.textContent = cap || '';
+    lightbox.classList.add('open');
+  }
+  function closeLightbox(){
+    lightbox.classList.remove('open');
+  }
+  document.querySelectorAll('.polaroid, .featured-memory').forEach(card => {
+    card.addEventListener('click', () => {
+      const img = card.querySelector('img');
+      if (img && img.style.display !== 'none') {
+        openLightbox(img.src, img.alt, card.getAttribute('data-caption') || '');
+      }
+    });
+  });
+  document.getElementById('closeLightboxBtn').addEventListener('click', closeLightbox);
+  lightbox.addEventListener('click', e => {
+    if (e.target === lightbox) closeLightbox();
+  });
+
+  // Interactive Tear Cards (Page 3)
+  const tearReveal = document.getElementById('tearReveal');
+  const tearCards = document.querySelectorAll('.tear-card');
+  tearCards.forEach(card => {
+    card.addEventListener('click', () => {
+      tearCards.forEach(c => c.classList.remove('is-active'));
+      card.classList.add('is-active');
+      tearReveal.textContent = card.getAttribute('data-msg') || '';
+    });
+  });
+
+  // Forgiveness Release (Page 10)
+  const forgiveBtn = document.getElementById('forgiveBtn');
+  const forgiveReveal = document.getElementById('forgiveReveal');
+  function spawnFloating(symbols, count){
+    for (let i = 0; i < count; i++) {
+      const el = document.createElement('div');
+      el.className = 'floating-release';
+      el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+      el.style.left = (Math.random() * 96 + 2) + 'vw';
+      el.style.fontSize = (16 + Math.random() * 18) + 'px';
+      el.style.animationDuration = (3.4 + Math.random() * 3.2) + 's';
+      el.style.animationDelay = (Math.random() * 0.6) + 's';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 7500);
+    }
+  }
+  forgiveBtn.addEventListener('click', () => {
+    forgiveReveal.classList.add('open');
+    forgiveBtn.classList.add('done');
+    forgiveBtn.textContent = '✓ मी तुला माफ करून दिलं आहे';
+    spawnFloating(['🤍', '🕊️', '✨', '🥀'], 26);
+    setTimeout(() => forgiveReveal.scrollIntoView({behavior:'smooth', block:'nearest'}), 120);
+  });
+
+  // Single-tap Final Letter Toggle (Page 11)
+  const letterBtn = document.getElementById('letterToggleBtn');
+  const secretLetter = document.getElementById('secretLetter');
+  letterBtn.addEventListener('click', () => {
+    const isOpen = secretLetter.classList.toggle('open');
+    letterBtn.textContent = isOpen ? '✉️ पत्र बंद कर' : '✉️ शेवटचं पत्र उघड';
+    if (isOpen) {
+      setTimeout(() => secretLetter.scrollIntoView({behavior:'smooth', block:'nearest'}), 100);
+    }
+  });
+
+  // Quiet Reflection Reply (Page 12)
+  const replyResult = document.getElementById('replyResult');
+  const replyMsgs = {
+    guilt: 'ही जाणीव थोडी उशिरा झाली, अनिशा. वेळ आणि मन दोन्ही आता पुढे गेले आहेत. तरीही तू सत्य स्वीकारलंस… मी ते शांतपणे वाचलं. 🤍',
+    true: 'सत्य ऐकायला कठीण असतं, पण मनाला शांतता त्यातूनच मिळते. आज सगळं स्पष्ट झालं… यापुढे काहीही बाकी नाही. 🥀',
+    sorry: 'मी आधीच तुला मनापासून माफ करून दिलं आहे, अनिशा. आता स्वतःला दोष देत बसू नकोस; पण यापुढे कोणाचं इतकं खरं प्रेम गमावू नकोस. 🤍'
+  };
+  const choiceBtns = document.querySelectorAll('.choice-btn');
+  choiceBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      choiceBtns.forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      replyResult.textContent = replyMsgs[btn.getAttribute('data-reply')] || '';
+    });
+  });
+
+  // Final Goodbye Button (Page 13)
+  const goodbyeBtn = document.getElementById('goodbyeBtn');
+  const goodbyeStamp = document.getElementById('goodbyeStamp');
+  goodbyeBtn.addEventListener('click', () => {
+    goodbyeStamp.classList.add('open');
+    goodbyeBtn.textContent = '🕊️ निरोप दिला — Goodbye';
+    spawnFloating(['🕊️', '🥀', '🤍', '🍂', '✨'], 34);
+    setTimeout(() => goodbyeStamp.scrollIntoView({behavior:'smooth', block:'nearest'}), 120);
+  });
+
+  // Gentle mobile swipe navigation (ignores buttons, photos, scrollable edges cleanly)
+  let tx = 0, ty = 0;
+  const appEl = document.getElementById('app');
+  appEl.addEventListener('touchstart', e => {
+    if (!lockOpen || e.touches.length !== 1) return;
+    if (e.target.closest('button, .polaroid, .featured-memory, .secret-letter')) { tx = 0; ty = 0; return; }
+    tx = e.touches[0].clientX;
+    ty = e.touches[0].clientY;
+  }, {passive:true});
+  appEl.addEventListener('touchend', e => {
+    if (!lockOpen || !tx || !e.changedTouches.length) return;
+    const dx = e.changedTouches[0].clientX - tx;
+    const dy = e.changedTouches[0].clientY - ty;
+    if (Math.abs(dx) > 85 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+      if (dx < 0) next(); else prev();
+    }
+    tx = 0; ty = 0;
+  }, {passive:true});
+
+  // Rain & Fading Rose Petals Canvas (smooth, lightweight on Android phones)
+  const canvas = document.getElementById('atmosphereCanvas');
+  const ctx = canvas.getContext('2d');
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let w = 0, h = 0, drops = [], petals = [];
+
+  function resize(){
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    w = window.innerWidth;
+    h = window.innerHeight;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function initParticles(){
+    const dropCount = Math.min(68, Math.max(32, Math.floor(w / 18)));
+    const petalCount = Math.min(18, Math.max(10, Math.floor(w / 70)));
+    drops = Array.from({length: dropCount}, () => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      len: 10 + Math.random() * 18,
+      speed: 2.2 + Math.random() * 3.2,
+      alpha: 0.08 + Math.random() * 0.16
+    }));
+    petals = Array.from({length: petalCount}, () => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      size: 5 + Math.random() * 7,
+      vy: 0.42 + Math.random() * 0.72,
+      vx: -0.3 + Math.random() * 0.6,
+      rot: Math.random() * Math.PI * 2,
+      vrot: (Math.random() - 0.5) * 0.025,
+      alpha: 0.18 + Math.random() * 0.25,
+      sway: Math.random() * Math.PI * 2
+    }));
+  }
+  function draw(){
+    ctx.clearRect(0, 0, w, h);
+    // Raindrops
+    ctx.lineWidth = 1;
+    for (const d of drops) {
+      ctx.strokeStyle = 'rgba(232, 200, 214, ' + d.alpha.toFixed(3) + ')';
+      ctx.beginPath();
+      ctx.moveTo(d.x, d.y);
+      ctx.lineTo(d.x - 1.5, d.y + d.len);
+      ctx.stroke();
+      d.y += d.speed;
+      d.x -= 0.35;
+      if (d.y > h + 20) { d.y = -20; d.x = Math.random() * (w + 40); }
+    }
+    // Soft falling rose petals
+    for (const p of petals) {
+      p.sway += 0.015;
+      p.x += p.vx + Math.sin(p.sway) * 0.32;
+      p.y += p.vy;
+      p.rot += p.vrot;
+      if (p.y > h + 25) { p.y = -25; p.x = Math.random() * w; }
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = 'rgba(217, 138, 164, ' + p.alpha.toFixed(3) + ')';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, p.size, p.size * 0.58, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    requestAnimationFrame(draw);
+  }
+  resize();
+  initParticles();
+  window.addEventListener('resize', () => { resize(); initParticles(); }, {passive:true});
+  if (!reduceMotion) requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>
